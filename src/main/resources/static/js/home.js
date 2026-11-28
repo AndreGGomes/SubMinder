@@ -9,6 +9,7 @@ const subscriptionFormMessage = document.querySelector("#subscription-form-messa
 const subscriptionFeedback = document.querySelector("#subscription-feedback");
 let dashboardSubscriptions = [];
 let spendingPeriod = "monthly";
+let subscriptionSort = "name";
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
@@ -23,6 +24,9 @@ if (!token) {
   window.location.replace("/");
 } else {
   document.querySelector("#retry-dashboard").addEventListener("click", loadDashboard);
+  document.querySelectorAll(".sort-button").forEach((button) => {
+    button.addEventListener("click", () => setSubscriptionSort(button.dataset.sort));
+  });
   document.querySelector("#add-subscription-button").addEventListener("click", openSubscriptionDialog);
   document.querySelector("#close-subscription-dialog").addEventListener("click", closeSubscriptionDialog);
   document.querySelector("#cancel-subscription").addEventListener("click", closeSubscriptionDialog);
@@ -126,9 +130,12 @@ async function loadDashboard() {
   dashboardErrorWrap.hidden = true;
 
   try {
-    const response = await fetch("/api/subscriptions", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const response = await fetch(
+      subscriptionSort === "billing"
+        ? "/api/subscriptions?sort=nextBillingDate"
+        : "/api/subscriptions",
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
 
     if (response.status === 401 || response.status === 403) {
       sessionStorage.removeItem("subminderToken");
@@ -338,6 +345,21 @@ function renderUpcomingPayments(subscriptions) {
   }
 }
 
+function setSubscriptionSort(sort) {
+  if (!["name", "billing"].includes(sort)) {
+    return;
+  }
+
+  subscriptionSort = sort;
+  document.querySelectorAll(".sort-button").forEach((button) => {
+    const isActive = button.dataset.sort === sort;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+
+  renderSubscriptionList(dashboardSubscriptions);
+}
+
 function renderSubscriptionList(subscriptions) {
   const list = document.querySelector("#subscription-list");
   list.replaceChildren();
@@ -353,9 +375,16 @@ function renderSubscriptionList(subscriptions) {
     return;
   }
 
-  const sortedSubscriptions = [...subscriptions].sort((first, second) =>
-    first.name.localeCompare(second.name, "pt-BR"),
-  );
+  const sortedSubscriptions =
+    subscriptionSort === "billing"
+      ? [...subscriptions].sort(
+          (first, second) =>
+            first.nextBillingDate - second.nextBillingDate ||
+            first.name.localeCompare(second.name, "pt-BR"),
+        )
+      : [...subscriptions].sort((first, second) =>
+          first.name.localeCompare(second.name, "pt-BR"),
+        );
 
   for (const subscription of sortedSubscriptions) {
     const item = document.createElement("div");

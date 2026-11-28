@@ -521,11 +521,65 @@ button {
   letter-spacing: -0.5px;
 }
 
-.subscription-card-actions {
+.subscription-toolbar {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin: 20px 0 2px;
+}
+
+.subscription-sort {
+  display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 14px;
+  gap: 9px;
+}
+
+.subscription-sort-label {
+  color: #8a958e;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sort-group {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #e6ebe5;
+  border-radius: 999px;
+  background: #f4f7f3;
+}
+
+.sort-button {
+  min-height: 27px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  color: #6d7a73;
+  background: transparent;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.sort-button:hover {
+  color: #2f5d46;
+}
+
+.sort-button.is-active {
+  color: #245b42;
+  font-weight: 700;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(22 48 34 / 12%), 0 0 0 1px rgb(22 48 34 / 4%);
+}
+
+.sort-button:focus-visible {
+  outline: 2px solid #589378;
+  outline-offset: 1px;
 }
 
 .subscription-total-label {
@@ -535,6 +589,7 @@ button {
 }
 
 .add-subscription-button {
+  flex: 0 0 auto;
   min-height: 34px;
   margin-top: 0;
   padding: 0 14px;
@@ -933,8 +988,9 @@ button {
     padding: 19px;
   }
 
-  .subscription-card-actions {
-    gap: 10px;
+  .subscription-toolbar {
+    gap: 8px 12px;
+    margin-top: 16px;
   }
 
   .subscription-row {

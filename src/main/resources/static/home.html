@@ -131,15 +131,38 @@
               <p class="card-kicker">Visão completa</p>
               <h2 id="subscriptions-title">Suas assinaturas</h2>
             </div>
-            <div class="subscription-card-actions">
-              <span class="subscription-total-label" id="subscription-total-label">0 serviços</span>
-              <button
-                class="primary-button add-subscription-button"
-                id="add-subscription-button"
-                type="button"
-              >
-                Nova assinatura
-              </button>
+            <button
+              class="primary-button add-subscription-button"
+              id="add-subscription-button"
+              type="button"
+            >
+              Nova assinatura
+            </button>
+          </div>
+          <div class="subscription-toolbar">
+            <span class="subscription-total-label" id="subscription-total-label">0 serviços</span>
+            <div class="subscription-sort">
+              <span class="subscription-sort-label" id="sort-group-label">Ordenar por</span>
+              <div class="sort-group" role="group" aria-labelledby="sort-group-label">
+                <button
+                  class="sort-button is-active"
+                  id="sort-by-name"
+                  type="button"
+                  data-sort="name"
+                  aria-pressed="true"
+                >
+                  Nome
+                </button>
+                <button
+                  class="sort-button"
+                  id="sort-by-billing"
+                  type="button"
+                  data-sort="billing"
+                  aria-pressed="false"
+                >
+                  Próxima cobrança
+                </button>
+              </div>
             </div>
           </div>
           <p
