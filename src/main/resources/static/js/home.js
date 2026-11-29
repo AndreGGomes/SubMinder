@@ -74,20 +74,23 @@ function openSubscriptionDialog(subscription = null) {
   editingSubscriptionId = subscription?.id ?? null;
   subscriptionFormMessage.textContent = "";
   subscriptionFeedback.hidden = true;
-  document.querySelector("#subscription-dialog-eyebrow").textContent = subscription
-    ? "Editar serviço"
-    : "Novo serviço";
-  document.querySelector("#subscription-dialog-title").textContent = subscription
-    ? "Editar assinatura"
-    : "Adicionar assinatura";
-  document.querySelector("#subscription-dialog-description").textContent = subscription
-    ? "Atualize os dados da sua assinatura."
-    : "Informe os dados para incluir a assinatura no painel.";
-  document.querySelector("#save-subscription-button").textContent = subscription
-    ? "Salvar alterações"
-    : "Adicionar assinatura";
-  subscriptionForm.reset();
-  if (subscription) {
+
+  // Checa se é edição ou criação de assinatura e atualiza o conteúdo do modal de acordo
+  if (editingSubscriptionId) {
+    document.querySelector("#subscription-dialog-eyebrow").textContent = subscription
+      ? "Editar serviço"
+      : "Novo serviço";
+    document.querySelector("#subscription-dialog-title").textContent = subscription
+      ? "Editar assinatura"
+      : "Adicionar assinatura";
+    document.querySelector("#subscription-dialog-description").textContent = subscription
+      ? "Atualize os dados da sua assinatura."
+      : "Informe os dados para incluir a assinatura no painel.";
+    document.querySelector("#save-subscription-button").textContent = subscription
+      ? "Salvar alterações"
+      : "Adicionar assinatura";
+    subscriptionForm.reset();
+
     subscriptionForm.elements.name.value = subscription.name;
     subscriptionForm.elements.price.value = subscription.price;
     subscriptionForm.elements.cycle.value = subscription.cycle;
