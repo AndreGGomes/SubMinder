@@ -25,10 +25,10 @@ if (!token) {
   window.location.replace("/");
 } else {
   document.querySelector("#retry-dashboard").addEventListener("click", loadDashboard);
-  document.querySelector("#sort-subscriptions").addEventListener("click", toggleSubscriptionSort);
-  document.querySelector("#add-subscription-button").addEventListener("click", () => {
-    openSubscriptionDialog();
+  document.querySelectorAll(".sort-button").forEach((button) => {
+    button.addEventListener("click", () => setSubscriptionSort(button.dataset.sort));
   });
+  document.querySelector("#add-subscription-button").addEventListener("click", openSubscriptionDialog);
   document.querySelector("#close-subscription-dialog").addEventListener("click", closeSubscriptionDialog);
   document.querySelector("#cancel-subscription").addEventListener("click", closeSubscriptionDialog);
   subscriptionDialog.addEventListener("close", () => {
@@ -425,24 +425,17 @@ function renderUpcomingPayments(subscriptions) {
   }
 }
 
-function toggleSubscriptionSort() {
-  subscriptionSort = subscriptionSort === "billing" ? "name" : "billing";
-  const isBilling = subscriptionSort === "billing";
-  const button = document.querySelector("#sort-subscriptions");
+function setSubscriptionSort(sort) {
+  if (!["name", "billing"].includes(sort)) {
+    return;
+  }
 
-  button.setAttribute("aria-pressed", String(isBilling));
-  button.setAttribute(
-    "aria-label",
-    isBilling
-      ? "Voltar à ordem padrão, por nome"
-      : "Ordenar assinaturas pela próxima cobrança",
-  );
-  button.title = isBilling
-    ? "Voltar à ordem padrão (por nome)"
-    : "Ordenar pela próxima cobrança";
-  document.querySelector("#sort-subscriptions-label").textContent = isBilling
-    ? "Próxima cobrança"
-    : "Por nome";
+  subscriptionSort = sort;
+  document.querySelectorAll(".sort-button").forEach((button) => {
+    const isActive = button.dataset.sort === sort;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
 
   renderSubscriptionList(dashboardSubscriptions);
 }
