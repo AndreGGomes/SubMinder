@@ -846,7 +846,7 @@ button {
 
 .subscription-row {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) 85px 120px minmax(145px, auto);
+  grid-template-columns: minmax(180px, 1fr) 85px 120px minmax(145px, auto) auto;
   align-items: center;
   gap: 16px;
   min-height: 59px;
@@ -902,6 +902,43 @@ button {
 .subscription-next-billing {
   color: #7d8981;
   font-size: 11px;
+}
+
+.subscription-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.subscription-action-button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: var(--green-dark);
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.subscription-action-button:hover {
+  background: #edf3ed;
+}
+
+.subscription-action-button.is-danger {
+  color: #a33b37;
+}
+
+.subscription-action-button.is-danger:hover {
+  background: #fbefed;
+}
+
+.subscription-action-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
 .empty-state {
@@ -995,6 +1032,11 @@ button {
     grid-column: 2;
     grid-row: 2;
     text-align: right;
+  }
+
+  .subscription-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
   }
 
   .intro-panel {
