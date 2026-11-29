@@ -1,18 +1,9 @@
-FROM eclipse-temurin:25-jdk-alpine AS build
+FROM eclipse-temurin:25-jdk-alpine
 WORKDIR /app
 
-COPY .mvn/ .mvn
+COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
-RUN ./mvnw dependency:go-offline
-
-COPY src ./src
-RUN ./mvnw clean package -DskipTests
-
-FROM eclipse-temurin:25-jre-alpine
-WORKDIR /app
-
-COPY --from=build /app/target/*.jar app.jar
+RUN chmod +x mvnw && sh ./mvnw dependency:go-offline
 
 EXPOSE 8080
-
-ENTRYPOINT ["java", "-jar", "app.jar"]
+CMD ["sh", "./mvnw", "spring-boot:run"]

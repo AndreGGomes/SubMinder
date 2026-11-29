@@ -9,6 +9,10 @@
     />
     <title>Painel financeiro · SubMinder</title>
     <link rel="stylesheet" href="/css/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
     <script src="/js/home.js" defer></script>
   </head>
   <body class="home-page">
@@ -191,9 +195,11 @@
     >
       <div class="dialog-heading">
         <div>
-          <p class="eyebrow">Novo serviço</p>
+          <p class="eyebrow" id="subscription-dialog-eyebrow">Novo serviço</p>
           <h2 id="subscription-dialog-title">Adicionar assinatura</h2>
-          <p class="form-description">Informe os dados para incluir a assinatura no painel.</p>
+          <p class="form-description" id="subscription-dialog-description">
+            Informe os dados para incluir a assinatura no painel.
+          </p>
         </div>
         <button
           class="dialog-close"
@@ -246,7 +252,9 @@
         <p class="form-message" id="subscription-form-message" role="alert"></p>
 
         <div class="form-actions">
-          <button class="primary-button" type="submit">Adicionar assinatura</button>
+          <button class="primary-button" id="save-subscription-button" type="submit">
+            Adicionar assinatura
+          </button>
           <button class="secondary-button" id="cancel-subscription" type="button">
             Cancelar
           </button>

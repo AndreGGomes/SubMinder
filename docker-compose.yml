@@ -23,15 +23,19 @@ services:
 
   # Aplicação Spring Boot
   app:
-    build: .
+    build:
+      context: .
+      dockerfile: dockerfile
     container_name: spring-app
     ports:
       - "8080:8080"
+    volumes:
+      - .:/app
     environment:
       JWT_SECRET: ${JWT_SECRET}
-      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
-      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
-      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/subminderdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
     depends_on:
       postgres-db:
         condition: service_healthy

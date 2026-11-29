@@ -28,7 +28,7 @@ python -c "import secrets; print(secrets.token_urlsafe(64))"
 No diretório do projeto:
 
 ```bash
-docker --context default compose up -d --build
+docker compose up -d --build
 ```
 
 ### 3) Acesse a API

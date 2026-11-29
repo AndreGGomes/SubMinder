@@ -10,6 +10,7 @@ const subscriptionFeedback = document.querySelector("#subscription-feedback");
 let dashboardSubscriptions = [];
 let spendingPeriod = "monthly";
 let subscriptionSort = "name";
+let editingSubscriptionId = null;
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
@@ -33,8 +34,14 @@ if (!token) {
   subscriptionDialog.addEventListener("close", () => {
     subscriptionForm.reset();
     subscriptionFormMessage.textContent = "";
+    editingSubscriptionId = null;
+    document.querySelector("#subscription-dialog-eyebrow").textContent = "Novo serviço";
+    document.querySelector("#subscription-dialog-title").textContent = "Adicionar assinatura";
+    document.querySelector("#subscription-dialog-description").textContent =
+      "Informe os dados para incluir a assinatura no painel.";
+    document.querySelector("#save-subscription-button").textContent = "Adicionar assinatura";
   });
-  subscriptionForm.addEventListener("submit", createSubscription);
+  subscriptionForm.addEventListener("submit", saveSubscription);
   document.querySelectorAll(".period-button").forEach((button) => {
     button.addEventListener("click", () => {
       spendingPeriod = button.dataset.period;
@@ -63,9 +70,32 @@ if (!token) {
   loadDashboard();
 }
 
-function openSubscriptionDialog() {
+function openSubscriptionDialog(subscription = null) {
+  editingSubscriptionId = subscription?.id ?? null;
   subscriptionFormMessage.textContent = "";
   subscriptionFeedback.hidden = true;
+
+  // Checa se é edição ou criação de assinatura e atualiza o conteúdo do modal de acordo
+  if (editingSubscriptionId) {
+    document.querySelector("#subscription-dialog-eyebrow").textContent = subscription
+      ? "Editar serviço"
+      : "Novo serviço";
+    document.querySelector("#subscription-dialog-title").textContent = subscription
+      ? "Editar assinatura"
+      : "Adicionar assinatura";
+    document.querySelector("#subscription-dialog-description").textContent = subscription
+      ? "Atualize os dados da sua assinatura."
+      : "Informe os dados para incluir a assinatura no painel.";
+    document.querySelector("#save-subscription-button").textContent = subscription
+      ? "Salvar alterações"
+      : "Adicionar assinatura";
+    subscriptionForm.reset();
+
+    subscriptionForm.elements.name.value = subscription.name;
+    subscriptionForm.elements.price.value = subscription.price;
+    subscriptionForm.elements.cycle.value = subscription.cycle;
+    subscriptionForm.elements.nextBillingDate.value = dateForInput(subscription.nextBillingDate);
+  }
   if (!subscriptionDialog.open) {
     subscriptionDialog.showModal();
   }
@@ -76,28 +106,32 @@ function closeSubscriptionDialog() {
   subscriptionDialog.close();
 }
 
-async function createSubscription(event) {
+async function saveSubscription(event) {
   event.preventDefault();
   const button = subscriptionForm.querySelector('button[type="submit"]');
   const values = Object.fromEntries(new FormData(subscriptionForm).entries());
+  const isEditing = editingSubscriptionId !== null;
 
   button.disabled = true;
   subscriptionFormMessage.textContent = "";
 
   try {
-    const response = await fetch("/api/subscriptions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+    const response = await fetch(
+      isEditing ? `/api/subscriptions/${editingSubscriptionId}` : "/api/subscriptions",
+      {
+        method: isEditing ? "PUT" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: String(values.name).trim(),
+          price: Number(values.price),
+          cycle: values.cycle,
+          nextBillingDate: `${values.nextBillingDate}T00:00`,
+        }),
       },
-      body: JSON.stringify({
-        name: String(values.name).trim(),
-        price: Number(values.price),
-        cycle: values.cycle,
-        nextBillingDate: `${values.nextBillingDate}T00:00`,
-      }),
-    });
+    );
     const body = await response.json().catch(() => ({}));
 
     if (response.status === 401 || response.status === 403) {
@@ -109,19 +143,68 @@ async function createSubscription(event) {
       throw new Error(
         body.message ||
           body.error ||
-          "Não foi possível adicionar a assinatura. Tente novamente.",
+          `Não foi possível ${isEditing ? "atualizar" : "adicionar"} a assinatura. Tente novamente.`,
       );
     }
 
+    const name = String(values.name).trim();
     closeSubscriptionDialog();
-    subscriptionFeedback.hidden = false;
-    subscriptionFeedback.textContent = `${String(values.name).trim()} foi adicionada às suas assinaturas.`;
+    showSubscriptionFeedback(
+      `${name} foi ${isEditing ? "atualizada" : "adicionada"} às suas assinaturas.`,
+      true,
+    );
     await loadDashboard();
   } catch (error) {
     subscriptionFormMessage.textContent = error.message;
   } finally {
     button.disabled = false;
   }
+}
+
+async function deleteSubscription(subscription, button) {
+  if (!window.confirm(`Excluir a assinatura de ${subscription.name}?`)) {
+    return;
+  }
+
+  button.disabled = true;
+  try {
+    const response = await fetch(`/api/subscriptions/${subscription.id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const body = await response.json().catch(() => ({}));
+
+    if (response.status === 401 || response.status === 403) {
+      sessionStorage.removeItem("subminderToken");
+      window.location.replace("/");
+      return;
+    }
+    if (!response.ok) {
+      throw new Error(
+        body.message || body.error || "Não foi possível excluir a assinatura. Tente novamente.",
+      );
+    }
+
+    showSubscriptionFeedback(`${subscription.name} foi removida das suas assinaturas.`, true);
+    await loadDashboard();
+  } catch (error) {
+    showSubscriptionFeedback(error.message, false);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function showSubscriptionFeedback(message, isSuccess) {
+  subscriptionFeedback.textContent = message;
+  subscriptionFeedback.classList.toggle("is-success", isSuccess);
+  subscriptionFeedback.hidden = false;
+}
+
+function dateForInput(value) {
+  const year = value.getFullYear();
+  const month = String(value.getMonth() + 1).padStart(2, "0");
+  const day = String(value.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 async function loadDashboard() {
@@ -415,7 +498,33 @@ function renderSubscriptionList(subscriptions) {
     nextBilling.className = "subscription-next-billing";
     nextBilling.textContent = `Próxima: ${formatDate(subscription.nextBillingDate)}`;
 
-    item.append(nameGroup, cycle, price, nextBilling);
+    const actions = document.createElement("div");
+    actions.className = "subscription-actions";
+
+    const editButton = document.createElement("button");
+    editButton.className = "subscription-action-button";
+    editButton.type = "button";
+    editButton.setAttribute("aria-label", `Editar ${subscription.name}`);
+    const editIcon = document.createElement("i");
+    editIcon.className = "fa-solid fa-pen-to-square";
+    editIcon.setAttribute("aria-hidden", "true");
+    editButton.append(editIcon);
+    editButton.addEventListener("click", () => openSubscriptionDialog(subscription));
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "subscription-action-button is-danger";
+    deleteButton.type = "button";
+    deleteButton.setAttribute("aria-label", `Excluir ${subscription.name}`);
+    const deleteIcon = document.createElement("i");
+    deleteIcon.className = "fa-solid fa-trash-can";
+    deleteIcon.setAttribute("aria-hidden", "true");
+    deleteButton.append(deleteIcon);
+    deleteButton.addEventListener("click", () =>
+      deleteSubscription(subscription, deleteButton),
+    );
+
+    actions.append(editButton, deleteButton);
+    item.append(nameGroup, cycle, price, nextBilling, actions);
     list.append(item);
   }
 }
