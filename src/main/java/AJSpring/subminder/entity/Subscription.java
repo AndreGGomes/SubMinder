@@ -113,19 +113,30 @@ public class Subscription {
     }
 
     /**
-     * Advances the next billing date by whole billing cycles until it is no longer before {@code
-     * reference}. Every candidate date uses the anchor day clamped to the month's length, so the
-     * anchor is never lost: Jan 31 -> Feb 28 -> Mar 31 -> Apr 30.
+     * Moves the next billing date to the earliest cycle date anchored on {@link #billingDay} that
+     * is not before {@code reference}. Dates in the past advance, and dates ahead of the reference
+     * move back (for example when the machine clock is corrected), so the stored value only depends
+     * on the anchor, the cycle and today. Every candidate date uses the anchor day clamped to the
+     * month's length, so the anchor is never lost: Jan 31 -> Feb 28 -> Mar 31 -> Apr 30.
      */
-    public void advanceNextBillingDateTo(LocalDateTime reference) {
-        if (nextBillingDate == null || reference == null || !nextBillingDate.isBefore(reference)) {
+    public void normalizeNextBillingDateTo(LocalDateTime reference) {
+        if (nextBillingDate == null || reference == null) {
             return;
         }
 
         int anchorDay = anchorDay();
         long monthsPerCycle = cycle == BillingCycle.YEARLY ? 12 : 1;
-        YearMonth target = YearMonth.from(nextBillingDate).plusMonths(monthsPerCycle);
+        YearMonth target = YearMonth.from(nextBillingDate);
         LocalDateTime candidate = dateIn(target, anchorDay);
+
+        YearMonth earlierMonth = target.minusMonths(monthsPerCycle);
+        LocalDateTime earlier = dateIn(earlierMonth, anchorDay);
+        while (!earlier.isBefore(reference)) {
+            target = earlierMonth;
+            candidate = earlier;
+            earlierMonth = target.minusMonths(monthsPerCycle);
+            earlier = dateIn(earlierMonth, anchorDay);
+        }
 
         while (candidate.isBefore(reference)) {
             target = target.plusMonths(monthsPerCycle);

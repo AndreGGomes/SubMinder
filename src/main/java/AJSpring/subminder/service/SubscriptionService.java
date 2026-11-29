@@ -23,14 +23,14 @@ public class SubscriptionService {
     @Transactional
     public Subscription addSubscription(Subscription subscription) {
         ensureBillingDay(subscription);
-        subscription.advanceNextBillingDateTo(today());
+        subscription.normalizeNextBillingDateTo(today());
         return subscriptionRepository.save(subscription);
     }
 
     @Transactional
     public Subscription updateSubscription(Subscription subscription) {
         ensureBillingDay(subscription);
-        subscription.advanceNextBillingDateTo(today());
+        subscription.normalizeNextBillingDateTo(today());
         return subscriptionRepository.save(subscription);
     }
 
@@ -46,7 +46,7 @@ public class SubscriptionService {
 
     @Transactional
     public List<Subscription> getUserSubscriptionsOrderedByNextBillingDate(User user) {
-        // Refreshes before sorting so overdue subscriptions land on their real next date.
+        // Normalizes before sorting so dates are ordered by their real next billing date.
         return getUserSubscriptions(user).stream()
                 .sorted(Comparator.comparing(Subscription::getNextBillingDate))
                 .toList();
@@ -70,7 +70,7 @@ public class SubscriptionService {
 
     private List<Subscription> refreshBillingDates(List<Subscription> subscriptions) {
         LocalDateTime today = today();
-        subscriptions.forEach(subscription -> subscription.advanceNextBillingDateTo(today));
+        subscriptions.forEach(subscription -> subscription.normalizeNextBillingDateTo(today));
         return subscriptions;
     }
 

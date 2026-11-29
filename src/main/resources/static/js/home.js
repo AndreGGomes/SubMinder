@@ -78,6 +78,8 @@ function openSubscriptionDialog(subscription = null) {
   editingSubscriptionId = subscription?.id ?? null;
   subscriptionFormMessage.textContent = "";
   subscriptionFeedback.hidden = true;
+  // Past dates are not allowed: the billing date is always today or later.
+  subscriptionForm.elements.nextBillingDate.min = dateForInput(startOfToday());
 
   // Checa se é edição ou criação de assinatura e atualiza o conteúdo do modal de acordo
   if (editingSubscriptionId) {
