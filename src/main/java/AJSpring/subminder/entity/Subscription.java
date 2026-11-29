@@ -3,6 +3,7 @@ package AJSpring.subminder.entity;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 
 @Entity
 @Table(name = "subscriptions")
@@ -25,6 +26,15 @@ public class Subscription {
     @Column(nullable = false)
     private LocalDateTime nextBillingDate;
 
+    /**
+     * Original day of the month the subscription is anchored to (1-31). Kept separately from {@link
+     * #nextBillingDate} so a short month doesn't move the anchor: 31 means "last day of the month",
+     * so a subscription anchored on the 31st bills on February 28/29 and returns to the 31st in
+     * March.
+     */
+    @Column(name = "billing_day")
+    private Integer billingDay;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -36,11 +46,13 @@ public class Subscription {
             BigDecimal price,
             BillingCycle cycle,
             LocalDateTime nextBillingDate,
+            Integer billingDay,
             User user) {
         this.name = name;
         this.price = price;
         this.cycle = cycle;
         this.nextBillingDate = nextBillingDate;
+        this.billingDay = billingDay;
         this.user = user;
     }
 
@@ -84,11 +96,54 @@ public class Subscription {
         this.nextBillingDate = nextBillingDate;
     }
 
+    public Integer getBillingDay() {
+        return billingDay;
+    }
+
+    public void setBillingDay(Integer billingDay) {
+        this.billingDay = billingDay;
+    }
+
     public User getUser() {
         return user;
     }
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    /**
+     * Advances the next billing date by whole billing cycles until it is no longer before {@code
+     * reference}. Every candidate date uses the anchor day clamped to the month's length, so the
+     * anchor is never lost: Jan 31 -> Feb 28 -> Mar 31 -> Apr 30.
+     */
+    public void advanceNextBillingDateTo(LocalDateTime reference) {
+        if (nextBillingDate == null || reference == null || !nextBillingDate.isBefore(reference)) {
+            return;
+        }
+
+        int anchorDay = anchorDay();
+        long monthsPerCycle = cycle == BillingCycle.YEARLY ? 12 : 1;
+        YearMonth target = YearMonth.from(nextBillingDate).plusMonths(monthsPerCycle);
+        LocalDateTime candidate = dateIn(target, anchorDay);
+
+        while (candidate.isBefore(reference)) {
+            target = target.plusMonths(monthsPerCycle);
+            candidate = dateIn(target, anchorDay);
+        }
+
+        this.nextBillingDate = candidate;
+    }
+
+    private LocalDateTime dateIn(YearMonth month, int anchorDay) {
+        int day = Math.min(anchorDay, month.lengthOfMonth());
+        return month.atDay(day).atTime(nextBillingDate.toLocalTime());
+    }
+
+    private int anchorDay() {
+        if (billingDay == null) {
+            return nextBillingDate.getDayOfMonth();
+        }
+        return Math.min(Math.max(billingDay, 1), 31);
     }
 }

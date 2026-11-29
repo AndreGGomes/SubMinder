@@ -53,6 +53,7 @@ public class SubscriptionController {
                         request.price(),
                         request.cycle(),
                         request.nextBillingDate(),
+                        request.billingDay(),
                         user);
 
         Subscription saved = subscriptionService.addSubscription(subscription);
@@ -81,7 +82,8 @@ public class SubscriptionController {
                                                 sub.getName(),
                                                 sub.getPrice(),
                                                 sub.getCycle().name(),
-                                                sub.getNextBillingDate()))
+                                                sub.getNextBillingDate(),
+                                                sub.getBillingDay()))
                         .collect(Collectors.toList());
 
         return ResponseEntity.ok(response);
@@ -101,7 +103,8 @@ public class SubscriptionController {
                                                 sub.getName(),
                                                 sub.getPrice(),
                                                 sub.getCycle().name(),
-                                                sub.getNextBillingDate()))
+                                                sub.getNextBillingDate(),
+                                                sub.getBillingDay()))
                         .collect(Collectors.toList());
 
         return ResponseEntity.ok(response);
@@ -123,6 +126,9 @@ public class SubscriptionController {
         subscription.setName(request.name());
         subscription.setPrice(request.price());
         subscription.setCycle(request.cycle());
+        if (request.billingDay() != null) {
+            subscription.setBillingDay(request.billingDay());
+        }
         subscription.setNextBillingDate(request.nextBillingDate());
 
         subscriptionService.updateSubscription(subscription);

@@ -11,6 +11,8 @@ let dashboardSubscriptions = [];
 let spendingPeriod = "monthly";
 let subscriptionSort = "name";
 let editingSubscriptionId = null;
+let editingBillingDay = null;
+let editingBillingDateValue = null;
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
@@ -35,6 +37,8 @@ if (!token) {
     subscriptionForm.reset();
     subscriptionFormMessage.textContent = "";
     editingSubscriptionId = null;
+    editingBillingDay = null;
+    editingBillingDateValue = null;
     document.querySelector("#subscription-dialog-eyebrow").textContent = "Novo serviço";
     document.querySelector("#subscription-dialog-title").textContent = "Adicionar assinatura";
     document.querySelector("#subscription-dialog-description").textContent =
@@ -95,6 +99,8 @@ function openSubscriptionDialog(subscription = null) {
     subscriptionForm.elements.price.value = subscription.price;
     subscriptionForm.elements.cycle.value = subscription.cycle;
     subscriptionForm.elements.nextBillingDate.value = dateForInput(subscription.nextBillingDate);
+    editingBillingDateValue = subscriptionForm.elements.nextBillingDate.value;
+    editingBillingDay = subscription.billingDay;
   }
   if (!subscriptionDialog.open) {
     subscriptionDialog.showModal();
@@ -111,6 +117,12 @@ async function saveSubscription(event) {
   const button = subscriptionForm.querySelector('button[type="submit"]');
   const values = Object.fromEntries(new FormData(subscriptionForm).entries());
   const isEditing = editingSubscriptionId !== null;
+  const nextBillingDateValue = String(values.nextBillingDate);
+  // Keeps the original day anchor (e.g. 31) unless the date itself was changed in the form.
+  const billingDay =
+    isEditing && nextBillingDateValue === editingBillingDateValue && editingBillingDay !== null
+      ? editingBillingDay
+      : Number(nextBillingDateValue.slice(8, 10));
 
   button.disabled = true;
   subscriptionFormMessage.textContent = "";
@@ -128,7 +140,8 @@ async function saveSubscription(event) {
           name: String(values.name).trim(),
           price: Number(values.price),
           cycle: values.cycle,
-          nextBillingDate: `${values.nextBillingDate}T00:00`,
+          nextBillingDate: `${nextBillingDateValue}T00:00`,
+          billingDay,
         }),
       },
     );
@@ -265,6 +278,9 @@ function normalizeSubscription(subscription) {
     price,
     cycle: subscription.cycle,
     nextBillingDate,
+    billingDay: Number.isInteger(subscription.billingDay)
+      ? subscription.billingDay
+      : nextBillingDate.getDate(),
     monthlyEquivalent: subscription.cycle === "YEARLY" ? price / 12 : price,
   };
 }
