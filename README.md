@@ -1,5 +1,30 @@
-## Descrição do Projeto
-Aplicação de gerência de assinaturas, desenvolvido com Java Spring e React para a disciplina de Processos de Software (DIM0510), ministrada pelo professor Dr. Fernando Marques Figueira, no curso de Bacharelado em Engenharia de Software da Universidade Federal do Rio Grande do Norte (UFRN).
+## SubMinder
+
+Aplicação web para gerenciar assinaturas (streaming, música, nuvem, etc.): cadastro de serviços,
+valor, ciclo de cobrança e a próxima data de pagamento, com o total gasto por mês e por ano.
+
+Projeto da disciplina **DIM0510 — Processos de Software** (2026.2), do Bacharelado em Engenharia de
+Software da UFRN, ministrada pelo Prof. Dr. Fernando Marques Figueira Filho.
+
+## Funcionalidades (MVP)
+
+| Fluxo | O que faz |
+| --- | --- |
+| Cadastro e login | Conta com e-mail e senha; autenticação por JWT |
+| Painel | Total mensal, projeção anual e contagem de assinaturas |
+| Assinaturas | Adicionar, editar e excluir serviços (nome, preço, ciclo, próxima cobrança) |
+| Próxima cobrança | Avança sozinha quando a data vence, mantendo o dia-âncora (31/01 → 28/02 → 31/03) |
+| Ordenação | Lista por nome ou por data de cobrança |
+| Gráfico | Distribuição do gasto por serviço, mensal ou anual |
+| API | Documentação interativa em `/swagger-ui/index.html` |
+
+## Stack
+
+- **Java 25** + **Spring Boot 4.1** (Web MVC, Data JPA, Security, Validation, Actuator)
+- **PostgreSQL 17**
+- Frontend em **HTML, CSS e JavaScript** (sem framework), servido pela própria aplicação
+- **Docker** + **Docker Compose**
+- Qualidade: **Spotless** (google-java-format AOSP) e **Checkstyle** na fase `verify`
 
 ## Como rodar a aplicação
 
@@ -48,24 +73,42 @@ O PostgreSQL fica em:
 localhost:5432
 ```
 
+## Pipeline
+
+O workflow `.github/workflows/ci.yml` roda em **todo push** e em **todo pull request para a `main`**:
+
+| Job | O que verifica |
+| --- | --- |
+| **Build, testes e lint** | `mvn clean test` (com PostgreSQL de serviço), `spotless:check` e `checkstyle:check` |
+
+## Documentação da sprint 2
+
+- [`docs/retrospectiva-02.md`](docs/retrospectiva-02.md) — retrospectiva final (ações da Sprint 1 conferidas)
+- [`docs/metricas-02.md`](docs/metricas-02.md) — métricas DORA, com o método de coleta e a interpretação
+- [`docs/fluxo-de-valor.md`](docs/fluxo-de-valor.md) — mapeamento do fluxo de valor, gargalo e melhoria
+- [`docs/uso-de-ia.md`](docs/uso-de-ia.md) — registro do uso de IA na sprint
+- [`scripts/metricas-dora.py`](scripts/metricas-dora.py) — script que reproduz os números do relatório
+
 ## Equipe
 
 **Nome do Grupo:** AJ Spring
 
+| Nome | Matrícula | Usuário do GitHub |
+| --- | --- | --- |
+| André Lucas Gonçalves Gomes | 20240019775 | [AndreGGomes](https://github.com/AndreGGomes) |
+| Jorge William Câmara Sales | 20210050012 | [Jorgelino328](https://github.com/Jorgelino328) |
 
-| Nome | Matrícula | Usuário do GitHub
-|---|---|---|
-| André Lucas Gonçalves Gomes | 20240019775 | [AndreGGomes](https://github.com/AndreGGomes)
-| Jorge William Câmara Sales | 20210050012 | [Jorgelino328](https://github.com/Jorgelino328)
+- **Coorte de apresentação:** B
+- **Integração com outras matérias:** N/A
+- **Quadro no GitHub Projects:** [Subminder Kanban](https://github.com/users/AndreGGomes/projects/1)
 
-## Informações Adicionais
+## Vídeos
 
-* **Coorte de apresentação:** B 
-* **Integração com outras matérias:** N/A
-* **Link do quadro no GitHub Projects:** [Subminder Kanban](https://github.com/users/AndreGGomes/projects/1)
-* **Link do vídeo de apresentação do Sprint 0:** https://youtu.be/r4zvOKh_s_g
-* **Link do vídeo de apresentação do Sprint 1:** https://youtu.be/Jmv_JQGDh0A
-
+- **Sprint 0:** https://youtu.be/r4zvOKh_s_g
+- **Sprint 1:** https://youtu.be/Jmv_JQGDh0A
+- **Sprint 2:** <!-- preencher com o link do vídeo -->
+ 
 ## Licença
 
-Material licenciado sob CC BY-NC-SA 4.0.
+Material licenciado sob [CC BY-NC-SA 4.0](LICENSE) (Creative Commons
+Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional).
