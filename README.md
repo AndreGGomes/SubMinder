@@ -106,7 +106,7 @@ O workflow `.github/workflows/ci.yml` roda em **todo push** e em **todo pull req
 
 - **Sprint 0:** https://youtu.be/r4zvOKh_s_g
 - **Sprint 1:** https://youtu.be/Jmv_JQGDh0A
-- **Sprint 2:** <!-- preencher com o link do vídeo -->
+- **Sprint 2:** https://youtu.be/lqLs3lh3AGg
  
 ## Licença
 
